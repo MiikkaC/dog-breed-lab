@@ -1,0 +1,848 @@
+/* 汪星混血实验室 · 孟菲斯波普 / Neo-Brutalism 视觉层 */
+
+:root {
+  --memphis-pink: #ff71ce;
+  --memphis-yellow: #ffce5c;
+  --memphis-teal: #86ccca;
+  --memphis-purple: #6a7bb4;
+  --ink: #111111;
+  --paper: #fff9ee;
+  --body: #3d3d3d;
+  --muted: #7a7466;
+
+  --font-display: "Archivo Black", "Noto Sans SC", sans-serif;
+  --font-body: "DM Sans", "Noto Sans SC", sans-serif;
+
+  --border: 3px solid var(--ink);
+  --shadow-ink: 6px 6px 0 var(--ink);
+  --shadow-card: 10px 10px 0 var(--ink);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16.5px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 900;
+  line-height: 1.16;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+
+/* ---------- 装饰条 ---------- */
+
+.zigzag {
+  height: 14px;
+  background: repeating-linear-gradient(
+    135deg,
+    var(--memphis-pink) 0 10px,
+    var(--memphis-yellow) 10px 20px,
+    var(--memphis-teal) 20px 30px,
+    var(--memphis-purple) 30px 40px
+  );
+  border-top: var(--border);
+  border-bottom: var(--border);
+}
+
+/* ---------- 头部 ---------- */
+
+.hero {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: clamp(36px, 6vw, 76px) 24px clamp(20px, 3vw, 36px);
+}
+
+.eyebrow {
+  display: inline-block;
+  margin: 0 0 18px;
+  padding: 6px 16px;
+  border: var(--border);
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 4px 4px 0 var(--memphis-purple);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  transform: rotate(-1.4deg);
+}
+
+.hero h1 {
+  font-size: clamp(30px, 4.6vw, 54px);
+  max-width: 19em;
+}
+
+.hl-yellow,
+.hl-pink {
+  display: inline-block;
+  padding: 0 0.16em;
+  transform: rotate(-0.6deg);
+  background: var(--memphis-yellow);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.hl-pink {
+  background: var(--memphis-pink);
+  transform: rotate(0.8deg);
+}
+
+.lede {
+  margin: 24px 0 0;
+  max-width: 40em;
+  color: var(--body);
+}
+
+/* ---------- 实验台 ---------- */
+
+main {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 24px 64px;
+}
+
+.lab {
+  position: relative;
+  margin: 12px 0 46px;
+  padding: 26px clamp(16px, 3vw, 34px) 30px;
+  background: #fff;
+  border: var(--border);
+  border-radius: 0;
+  box-shadow: 12px 12px 0 var(--memphis-teal);
+}
+
+.lab-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.chip {
+  display: inline-block;
+  padding: 4px 14px;
+  border: var(--border);
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  transform: rotate(-2deg);
+}
+
+.chip--pink {
+  background: var(--memphis-pink);
+}
+
+.lab-tip {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14.5px;
+  flex: 1 1 200px;
+}
+
+/* 按钮 */
+
+.btn {
+  font-family: var(--font-body);
+  font-size: 14.5px;
+  font-weight: 700;
+  padding: 8px 18px;
+  background: var(--memphis-yellow);
+  border: var(--border);
+  border-radius: 0;
+  box-shadow: 4px 4px 0 var(--ink);
+  cursor: pointer;
+  transition: transform 0.12s, box-shadow 0.12s, background 0.12s;
+}
+
+.btn:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--ink);
+}
+
+.btn:active {
+  transform: translate(4px, 4px);
+  box-shadow: 0 0 0 var(--ink);
+}
+
+.btn--ghost {
+  background: #fff;
+}
+
+.btn--ghost:hover {
+  background: var(--memphis-pink);
+}
+
+/* 方程式 */
+
+.equation {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr auto 1.15fr;
+  align-items: center;
+  gap: clamp(6px, 1.4vw, 18px);
+}
+
+.op {
+  font-family: var(--font-display);
+  font-size: clamp(22px, 3vw, 34px);
+  line-height: 1;
+  user-select: none;
+}
+
+.slot {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border: 3px dashed #b8ad97;
+  border-radius: 0;
+  background: repeating-linear-gradient(
+    -45deg,
+    #fffaf0 0 10px,
+    #fff4e0 10px 20px
+  );
+  display: grid;
+  place-items: center;
+  transition: border-color 0.15s, background 0.15s, transform 0.15s;
+  cursor: pointer;
+}
+
+.slot:hover {
+  border-color: var(--ink);
+}
+
+.slot:focus-visible {
+  outline: 3px solid var(--memphis-purple);
+  outline-offset: 3px;
+}
+
+.slot.is-active,
+.slot.is-over {
+  border-style: solid;
+  border-color: var(--ink);
+  background: #fff;
+  box-shadow: inset 0 0 0 3px var(--memphis-yellow);
+}
+
+.slot.is-over {
+  transform: scale(1.02) rotate(-1deg);
+}
+
+.slot-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  pointer-events: none;
+  color: var(--muted);
+}
+
+.slot-ghost {
+  font-size: 30px;
+  line-height: 1;
+  font-weight: 700;
+}
+
+.slot-text {
+  font-size: 12.5px;
+  letter-spacing: 0.08em;
+}
+
+.slot.has-dog .slot-inner {
+  display: none;
+}
+
+.slot.has-dog {
+  border-style: solid;
+  border-color: var(--ink);
+  background: #fff;
+}
+
+.slot .mini {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 6px;
+}
+
+.slot .mini svg,
+.slot .mini img,
+.slot .mini .dog-art-fallback {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+}
+
+.slot .mini-label {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 6px;
+  text-align: center;
+  font-size: 11.5px;
+  font-weight: 700;
+  background: #fff;
+  border-top: 2px solid var(--ink);
+  padding: 1px 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.slot-clear {
+  position: absolute;
+  top: -12px;
+  right: -12px;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border: var(--border);
+  border-radius: 50%;
+  background: var(--memphis-pink);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0;
+  color: var(--ink);
+  z-index: 2;
+}
+
+.slot-clear:hover {
+  background: var(--memphis-yellow);
+}
+
+/* 结果框 */
+
+.result {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border: var(--border);
+  background: var(--memphis-yellow);
+  display: grid;
+  place-items: center;
+  box-shadow: 8px 8px 0 var(--ink);
+  transform: rotate(1.2deg);
+  transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+}
+
+.result.is-mix {
+  background: var(--memphis-teal);
+}
+
+.result.is-pure {
+  background: #fff;
+}
+
+.result.is-unknown {
+  background: #e8e2d6;
+}
+
+.result.is-revealing {
+  animation: pop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes pop {
+  0% {
+    transform: rotate(1.2deg) scale(0.9);
+  }
+  60% {
+    transform: rotate(-1.6deg) scale(1.05);
+  }
+  100% {
+    transform: rotate(1.2deg) scale(1);
+  }
+}
+
+.result-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  pointer-events: none;
+}
+
+.result-mark {
+  font-family: var(--font-display);
+  font-size: clamp(40px, 7vw, 72px);
+  line-height: 1;
+}
+
+.result-hint {
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  color: #4a453c;
+}
+
+.result.has-dog {
+  padding: 0;
+  overflow: hidden;
+}
+
+.result.has-dog .result-inner {
+  position: absolute;
+  inset: 0;
+  padding: 6px;
+}
+
+.result.has-dog .result-inner svg,
+.result.has-dog .result-inner img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+}
+
+.result .result-name {
+  position: absolute;
+  left: -3px;
+  right: -3px;
+  bottom: -3px;
+  background: #fff;
+  border-top: var(--border);
+  padding: 3px 6px;
+  text-align: center;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.result .result-name em {
+  display: block;
+  font-style: normal;
+  font-size: 10.5px;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.verdict {
+  margin: 22px 0 0;
+  padding: 12px 16px;
+  border-left: 6px solid var(--memphis-pink);
+  background: #fff7e6;
+  font-size: 15px;
+  color: var(--body);
+  min-height: 52px;
+}
+
+/* ---------- 犬种小档案 ---------- */
+
+.profile {
+  margin: 16px 0 0;
+  padding: 18px clamp(14px, 2.4vw, 22px) 20px;
+  background: #fff;
+  border: var(--border);
+  box-shadow: 8px 8px 0 var(--memphis-pink);
+  transform: rotate(-0.4deg);
+}
+
+.profile[hidden] {
+  display: none;
+}
+
+.profile-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.profile-title {
+  display: inline-block;
+  padding: 3px 13px;
+  border: var(--border);
+  border-radius: 999px;
+  background: var(--memphis-teal);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  transform: rotate(-1.4deg);
+}
+
+.profile-size {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.profile-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(238px, 1fr));
+  gap: 14px 20px;
+  margin: 0;
+}
+
+.profile-item {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: 9px;
+}
+
+.profile-item dt {
+  padding: 1px 9px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--memphis-yellow);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.6;
+  white-space: nowrap;
+  transform: rotate(-1.6deg);
+}
+
+.profile-item:nth-child(2) dt {
+  background: var(--memphis-pink);
+  transform: rotate(1.4deg);
+}
+
+.profile-item:nth-child(3) dt {
+  background: var(--memphis-teal);
+  transform: rotate(-1deg);
+}
+
+.profile-item:nth-child(4) dt {
+  background: var(--memphis-purple);
+  color: #fff;
+  transform: rotate(1.2deg);
+}
+
+.profile-item dd {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.68;
+  color: var(--body);
+}
+
+/* ---------- 犬种列表 ---------- */
+
+.kennel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+
+.kennel-head h2 {
+  font-size: clamp(24px, 3.4vw, 34px);
+}
+
+.kennel-count {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+  gap: clamp(14px, 2vw, 24px);
+}
+
+/* 犬种卡片 */
+
+.dog-card {
+  position: relative;
+  background: #fff;
+  border: var(--border);
+  border-radius: 0;
+  padding: 10px 10px 8px;
+  cursor: grab;
+  user-select: none;
+  transition: transform 0.16s, box-shadow 0.16s;
+  will-change: transform;
+}
+
+.dog-card:nth-child(4n + 1) {
+  box-shadow: 8px 8px 0 var(--memphis-pink);
+  transform: rotate(-1.2deg);
+}
+
+.dog-card:nth-child(4n + 2) {
+  box-shadow: 8px 8px 0 var(--memphis-yellow);
+  transform: rotate(0.8deg);
+}
+
+.dog-card:nth-child(4n + 3) {
+  box-shadow: 8px 8px 0 var(--memphis-teal);
+  transform: rotate(-0.6deg);
+}
+
+.dog-card:nth-child(4n + 4) {
+  box-shadow: 8px 8px 0 var(--memphis-purple);
+  transform: rotate(1deg);
+}
+
+.dog-card:hover,
+.dog-card:focus-visible {
+  transform: rotate(0) translateY(-6px);
+  box-shadow: 8px 8px 0 var(--ink);
+  outline: none;
+  z-index: 2;
+}
+
+.dog-card:active {
+  cursor: grabbing;
+}
+
+.dog-card.is-dragging {
+  opacity: 0.32;
+  cursor: grabbing;
+}
+
+.dog-card.is-picked {
+  box-shadow: 0 0 0 3px var(--memphis-purple), 8px 8px 0 var(--memphis-purple);
+}
+
+.dog-card.is-picked::after {
+  content: "已选中";
+  position: absolute;
+  top: -11px;
+  left: 8px;
+  padding: 1px 8px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--memphis-purple);
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.dog-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  border-radius: 12px;
+  background: #fffdf7;
+  border: 2px solid var(--ink);
+  pointer-events: none;
+}
+
+/* 图片加载失败时回退成的 SVG 容器，保持与图片相同的视觉占位 */
+.dog-art-fallback {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+}
+
+.dog-art-fallback svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* 方框、结果框、拖拽替身内部已有外框，图片不再重复描边 */
+.slot .mini .dog-art,
+.result.has-dog .result-inner .dog-art,
+.drag-ghost .dog-art {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+
+.dog-art--mystery {
+  background: #efeae0;
+}
+
+.dog-name {
+  margin-top: 8px;
+  text-align: center;
+  line-height: 1.3;
+}
+
+.dog-name .zh {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.dog-name .en {
+  display: block;
+  font-size: 10.5px;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
+}
+
+.dog-group {
+  position: absolute;
+  top: -9px;
+  right: 8px;
+  padding: 0 7px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  transform: rotate(2deg);
+}
+
+/* 拖拽时跟随鼠标的替身卡片 */
+
+.drag-ghost {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 96px;
+  padding: 6px;
+  background: #fff;
+  border: var(--border);
+  box-shadow: 6px 6px 0 var(--memphis-purple);
+  pointer-events: none;
+  z-index: 999;
+  transform: translate(-50%, -50%) rotate(-4deg);
+  opacity: 0.95;
+}
+
+.drag-ghost svg,
+.drag-ghost img,
+.drag-ghost .dog-art-fallback {
+  width: 100%;
+  display: block;
+}
+
+.drag-ghost span {
+  display: block;
+  text-align: center;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* ---------- 尾部与提示 ---------- */
+
+.foot {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 24px 48px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.foot p {
+  margin: 0;
+  padding-top: 14px;
+  border-top: 2px dashed #d8cfbd;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  transform: translate(-50%, 20px);
+  max-width: min(90vw, 420px);
+  padding: 10px 18px;
+  background: var(--ink);
+  color: var(--paper);
+  border: 3px solid var(--ink);
+  border-radius: 0;
+  box-shadow: 5px 5px 0 var(--memphis-pink);
+  font-size: 14px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+  z-index: 1000;
+}
+
+.toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ---------- 响应式 ---------- */
+
+@media (max-width: 760px) {
+  .equation {
+    grid-template-columns: 1fr auto 1fr;
+    grid-template-areas:
+      "a plus b"
+      "eq eq eq"
+      "res res res";
+    row-gap: 14px;
+  }
+
+  .slot[data-slot="a"] {
+    grid-area: a;
+  }
+
+  .op[data-op="plus"] {
+    grid-area: plus;
+  }
+
+  .slot[data-slot="b"] {
+    grid-area: b;
+  }
+
+  .op[data-op="eq"] {
+    grid-area: eq;
+    justify-self: center;
+  }
+
+  .result {
+    grid-area: res;
+    aspect-ratio: auto;
+    min-height: 180px;
+    width: min(100%, 240px);
+    justify-self: center;
+    transform: rotate(0.8deg);
+  }
+
+  .result.has-dog .result-inner svg,
+  .result.has-dog .result-inner img {
+    max-height: 210px;
+  }
+
+  .grid {
+    grid-template-columns: repeat(auto-fill, minmax(122px, 1fr));
+    gap: 14px;
+  }
+
+  .lab {
+    box-shadow: 8px 8px 0 var(--memphis-teal);
+  }
+
+  .profile {
+    transform: none;
+    box-shadow: 6px 6px 0 var(--memphis-pink);
+  }
+
+  .profile-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

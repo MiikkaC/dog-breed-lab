@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>汪星混血实验室 · 拖两只狗，看看会生出什么</title>
+    <meta
+      name="description"
+      content="把两只小狗的卡片拖进方框里，看看它们能不能生出真实存在的犬种。"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Sans:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700;900&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/styles/main.css" />
+  </head>
+  <body>
+    <div class="zigzag" aria-hidden="true"></div>
+
+    <header class="hero">
+      <p class="eyebrow">DOG BREED LAB · 汪星混血实验室</p>
+      <h1>
+        把两只小狗拖进方框，
+        <span class="hl-yellow">看看会生出什么</span>
+      </h1>
+      <p class="lede">
+        下面是收录的犬种卡片。拖动任意两只放进左边的方框 —— 如果它们的组合在现实里有公认的品种名，
+        问号处就会出现那只小狗；否则，只能得到一个诚实的「未知」。
+      </p>
+    </header>
+
+    <main>
+      <section class="lab" aria-label="混血实验台">
+        <div class="lab-head">
+          <span class="chip chip--pink">实验台</span>
+          <p class="lab-tip" id="lab-tip">先拖一只小狗到左边方框</p>
+          <button class="btn btn--ghost" id="reset-btn" type="button">清空重来</button>
+        </div>
+
+        <div class="equation">
+          <div class="slot" id="slot-a" data-slot="a" tabindex="0" role="button"
+               aria-label="第一只小狗的位置">
+            <div class="slot-inner">
+              <span class="slot-ghost" aria-hidden="true">＋</span>
+              <span class="slot-text">拖到这里</span>
+            </div>
+          </div>
+
+          <div class="op" data-op="plus" aria-hidden="true">＋</div>
+
+          <div class="slot" id="slot-b" data-slot="b" tabindex="0" role="button"
+               aria-label="第二只小狗的位置">
+            <div class="slot-inner">
+              <span class="slot-ghost" aria-hidden="true">＋</span>
+              <span class="slot-text">拖到这里</span>
+            </div>
+          </div>
+
+          <div class="op" data-op="eq" aria-hidden="true">＝</div>
+
+          <div class="result" id="result" aria-live="polite" aria-label="混血结果">
+            <div class="result-inner">
+              <span class="result-mark">？</span>
+              <span class="result-hint">等待结果</span>
+            </div>
+          </div>
+        </div>
+
+        <p class="verdict" id="verdict" aria-live="polite">
+          两只小狗的基因正在待命。
+        </p>
+
+        <section class="profile" id="profile" aria-live="polite" hidden></section>
+      </section>
+
+      <section class="kennel" aria-label="犬种列表">
+        <div class="kennel-head">
+          <h2><span class="hl-pink">犬种图鉴</span></h2>
+          <p class="kennel-count">
+            共 <strong id="breed-count">0</strong> 个犬种 · 点击卡片也可以直接放入方框
+          </p>
+        </div>
+        <div class="grid" id="breed-grid"></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <p>
+        犬种与混血品种均取自真实存在的犬种记录；「未知」表示该组合没有公认的、稳定遗传的品种名。
+      </p>
+    </footer>
+
+    <div class="zigzag" aria-hidden="true"></div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

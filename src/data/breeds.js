@@ -1,0 +1,853 @@
+/**
+ * 犬种数据：收录真实存在的纯种犬与有公认叫法的混血犬。
+ * 字段说明：
+ *  - id：内部标识
+ *  - zh / en：中英文名
+ *  - group：分组，用于卡片配色
+ *  - palette：卡通形象配色（耳、身、口鼻、装饰）
+ *  - shape：卡通形象的体型参数（决定画出什么造型）
+ *  - parents：产生该品种的已知杂交组合（记录 key 为排序后的 id 对）
+ *
+ * 数据力求史实：能作为「具体品种」出现在问号处的，必须是真实存在、
+ * 且由两种已知品种杂交产生或被公认为杂交起源的犬种；否则显示「未知」。
+ * 需要说明的是，除 Labradoodle 这类已被广泛接受的设计师犬外，
+ * 绝大多数混血搭配并不是 AKC / FCI 承认的独立品种，只是繁育界约定俗成的叫法，
+ * 同一个组合在不同繁育者口中可能叫法不同；这里只收录其中流传较广的一种。
+ */
+
+/**
+ * 杂交血缘表：key 为 `min(a,b)|max(a,b)`，value 为产生的品种 id。
+ * 只收录有据可查的品种起源，不做没有根据的臆测。
+ */
+export const BREED_ORIGINS = {
+  /* ---------- 贵宾系（Poodle 与其他品种的搭配） ---------- */
+  // 拉布拉多贵宾犬（Labradoodle）：拉布拉多寻回犬 + 贵宾犬
+  'labrador-retriever|poodle': 'labradoodle',
+  // 可卡颇犬（Cockapoo）：可卡犬 + 贵宾犬
+  'cocker-spaniel|poodle': 'cockapoo',
+  // 金毛贵宾犬（Goldendoodle）：金毛寻回犬 + 贵宾犬
+  'golden-retriever|poodle': 'goldendoodle',
+  // 雪纳瑞贵宾犬（Schnoodle）：雪纳瑞 + 贵宾犬
+  'poodle|schnauzer': 'schnoodle',
+  // 约克夏贵宾犬（Yorkipoo）：约克夏梗 + 贵宾犬
+  'poodle|yorkshire-terrier': 'yorkipoo',
+  // 骑士贵宾犬（Cavapoo）：骑士查理王小猎犬 + 贵宾犬
+  'cavalier-king-charles-spaniel|poodle': 'cavapoo',
+  // 马尔泰犬（Maltipoo）：马尔济斯 + 贵宾犬
+  'maltese|poodle': 'maltipoo',
+  // 比熊贵宾犬（Poochon，别名 Bichpoo）：比熊犬 + 贵宾犬
+  'bichon-frise|poodle': 'poochon',
+  // 伯恩贵宾犬（Bernedoodle）：伯恩山犬 + 贵宾犬
+  'bernese-mountain-dog|poodle': 'bernedoodle',
+  // 古代英国牧羊贵宾犬（Sheepadoodle）：古代英国牧羊犬 + 贵宾犬
+  'old-english-sheepdog|poodle': 'sheepadoodle',
+  // 澳牧贵宾犬（Aussiedoodle）：澳洲牧羊犬 + 贵宾犬
+  'australian-shepherd|poodle': 'aussiedoodle',
+  // 边牧贵宾犬（Bordoodle）：边境牧羊犬 + 贵宾犬
+  'border-collie|poodle': 'bordoodle',
+  // 西高地贵宾犬（Westiepoo）：西高地白梗 + 贵宾犬
+  'poodle|west-highland-white-terrier': 'westiepoo',
+  // 吉娃娃贵宾犬（Chipoo）：吉娃娃 + 贵宾犬
+  'chihuahua|poodle': 'chipoo',
+  // 北京贵宾犬（Pekepoo）：北京犬 + 贵宾犬
+  'pekingese|poodle': 'pekepoo',
+  // 圣伯纳贵宾犬（Saint Berdoodle）：圣伯纳犬 + 贵宾犬
+  'poodle|saint-bernard': 'saint-berdoodle',
+  // 哈瓦那贵宾犬（Havapoo）：哈瓦那犬 + 贵宾犬
+  'havanese|poodle': 'havapoo',
+  // 大丹贵宾犬（Danoodle）：大丹犬 + 贵宾犬
+  'great-dane|poodle': 'danoodle',
+
+  /* ---------- 非贵宾系 ---------- */
+  // 巴哥比格犬（Puggle）：巴哥 + 比格犬
+  'beagle|pug': 'puggle',
+  // 博美吉娃娃（Pomchi）：博美 + 吉娃娃
+  'chihuahua|pomeranian': 'pomchi',
+  // 吉娃娃腊肠犬（Chiweenie）：吉娃娃 + 腊肠犬
+  'chihuahua|dachshund': 'chiweenie',
+  // 柯基腊肠犬（Dorgi）：柯基 + 腊肠犬
+  'corgi|dachshund': 'dorgi',
+  // 约克夏吉娃娃（Chorkie）：约克夏梗 + 吉娃娃
+  'chihuahua|yorkshire-terrier': 'chorkie',
+  // 马尔济斯约克夏（Morkie）：马尔济斯 + 约克夏梗
+  'maltese|yorkshire-terrier': 'morkie',
+  // 西施约克夏（Shorkie）：西施犬 + 约克夏梗
+  'shih-tzu|yorkshire-terrier': 'shorkie',
+  // 西施马尔济斯（Malshi）：西施犬 + 马尔济斯
+  'maltese|shih-tzu': 'malshi',
+  // 骑士比熊犬（Cavachon）：骑士查理王小猎犬 + 比熊犬
+  'bichon-frise|cavalier-king-charles-spaniel': 'cavachon',
+  // 比格骑士犬（Beaglier）：比格犬 + 骑士查理王小猎犬
+  'beagle|cavalier-king-charles-spaniel': 'beaglier',
+  // 巴哥骑士犬（Pugalier）：巴哥 + 骑士查理王小猎犬
+  'cavalier-king-charles-spaniel|pug': 'pugalier',
+  // 杰克巴哥犬（Jug）：杰克罗素梗 + 巴哥
+  'jack-russell-terrier|pug': 'jug',
+  // 法斗波士顿梗（Frenchton）：法国斗牛犬 + 波士顿梗
+  'boston-terrier|french-bulldog': 'frenchton',
+  // 法斗巴哥犬（Frug）：法国斗牛犬 + 巴哥
+  'french-bulldog|pug': 'frug',
+  // 巴哥吉娃娃（Chug）：巴哥 + 吉娃娃
+  'chihuahua|pug': 'chug',
+  // 德牧哈士奇（Gerberian Shepsky）：德国牧羊犬 + 西伯利亚哈士奇
+  'german-shepherd|husky': 'gerberian-shepsky',
+  // 阿拉斯加哈士奇（Alusky）：阿拉斯加雪橇犬 + 西伯利亚哈士奇
+  'alaskan-malamute|husky': 'alusky',
+  // 金毛拉布拉多（Goldador）：金毛寻回犬 + 拉布拉多寻回犬
+  'golden-retriever|labrador-retriever': 'goldador',
+  // 拳师拉布拉多（Boxador）：拳师犬 + 拉布拉多寻回犬
+  'boxer|labrador-retriever': 'boxador',
+};
+
+/**
+ * 犬种主表。
+ */
+export const BREEDS = [
+  {
+    id: 'labrador-retriever',
+    zh: '拉布拉多寻回犬',
+    en: 'Labrador Retriever',
+    group: '寻回犬',
+    blurb: '性格温和的「狗界暖男」，热爱水与网球。',
+    shape: { body: 1.05, snout: 0.92, ear: 'drop', earSize: 1, tail: 'straight', leg: 1 },
+    palette: { coat: '#f4c96b', shade: '#dca94a', ear: '#e0ad50', nose: '#2b2b2b', accent: '#ff71ce' },
+  },
+  {
+    id: 'golden-retriever',
+    zh: '金毛寻回犬',
+    en: 'Golden Retriever',
+    group: '寻回犬',
+    blurb: '金光闪闪的大暖男，据说能跟任何人交朋友。',
+    shape: { body: 1.06, snout: 1, ear: 'drop', earSize: 1.15, tail: 'plume', leg: 1.02 },
+    palette: { coat: '#e8b556', shade: '#c9912f', ear: '#d9a340', nose: '#2b2b2b', accent: '#ffce5c' },
+    tongue: true,
+  },
+  {
+    id: 'poodle',
+    zh: '贵宾犬',
+    en: 'Poodle',
+    group: '贵宾犬',
+    blurb: '卷成棉花糖的舞蹈家，聪明到会自己开门。',
+    shape: { body: 0.9, snout: 1.18, ear: 'drop-long', earSize: 1.2, tail: 'curl', leg: 1.08 },
+    palette: { coat: '#fff3e0', shade: '#e8d5bd', ear: '#f6e4cd', nose: '#2b2b2b', accent: '#86ccca' },
+  },
+  {
+    id: 'cocker-spaniel',
+    zh: '可卡犬',
+    en: 'Cocker Spaniel',
+    group: '猎鹬犬',
+    blurb: '耳朵像两片天鹅绒窗帘，走路都在摇尾巴。',
+    shape: { body: 0.82, snout: 1, ear: 'drop-long', earSize: 1.35, tail: 'stub', leg: 0.85 },
+    palette: { coat: '#b06b3a', shade: '#8e5228', ear: '#9c5c2e', nose: '#241f1c', accent: '#ffce5c' },
+  },
+  {
+    id: 'schnauzer',
+    zh: '雪纳瑞',
+    en: 'Schnauzer',
+    group: '雪纳瑞犬',
+    blurb: '有眉毛和胡子的「小老头」，看家超认真。',
+    shape: { body: 0.88, snout: 1.1, ear: 'fold', earSize: 0.8, tail: 'stub', leg: 0.9 },
+    palette: { coat: '#9aa3ab', shade: '#7c858d', ear: '#8b949c', nose: '#1f1f1f', accent: '#6a7bb4' },
+  },
+  {
+    id: 'yorkshire-terrier',
+    zh: '约克夏梗',
+    en: 'Yorkshire Terrier',
+    group: '梗犬',
+    blurb: '巴掌大的身体，住着一只巨龙的灵魂。',
+    shape: { body: 0.7, snout: 0.86, ear: 'prick-v', earSize: 0.72, tail: 'stub', leg: 0.72 },
+    palette: { coat: '#8a7a92', shade: '#6a5c72', ear: '#4d4254', nose: '#221c24', accent: '#ff71ce' },
+  },
+  {
+    id: 'beagle',
+    zh: '比格犬',
+    en: 'Beagle',
+    group: '嗅觉猎犬',
+    blurb: '鼻子比导航还灵的吃货，叫声自带喇叭效果。',
+    shape: { body: 0.86, snout: 1.04, ear: 'drop', earSize: 1.28, tail: 'up', leg: 0.82 },
+    palette: { coat: '#f0d9b5', shade: '#d5b98a', ear: '#8a5a33', nose: '#221c18', accent: '#86ccca' },
+  },
+  {
+    id: 'pug',
+    zh: '巴哥犬',
+    en: 'Pug',
+    group: '伴侣犬',
+    blurb: '脸扁到自带表情包的哲学狗，呼噜声很治愈。',
+    shape: { body: 0.8, snout: 0.42, ear: 'rose', earSize: 0.62, tail: 'curl', leg: 0.68 },
+    palette: { coat: '#e9d2b0', shade: '#c9b08c', ear: '#4a3b33', nose: '#2a211d', accent: '#ffce5c' },
+  },
+  {
+    id: 'chihuahua',
+    zh: '吉娃娃',
+    en: 'Chihuahua',
+    group: '伴侣犬',
+    blurb: '世界上最小的犬种，气场却是最大的。',
+    shape: { body: 0.62, snout: 0.8, ear: 'prick', earSize: 1.35, tail: 'up', leg: 0.6 },
+    palette: { coat: '#e8d3b6', shade: '#c9ae8c', ear: '#dcc0a0', nose: '#241f1e', accent: '#ff71ce' },
+  },
+  {
+    id: 'pomeranian',
+    zh: '博美犬',
+    en: 'Pomeranian',
+    group: '狐狸犬',
+    blurb: '一颗会叫的毛球，风一吹就炸成蒲公英。',
+    shape: { body: 0.66, snout: 0.72, ear: 'prick', earSize: 0.95, tail: 'plume-up', leg: 0.62 },
+    palette: { coat: '#f2a65a', shade: '#d88a3c', ear: '#e39b4f', nose: '#221c1a', accent: '#ffce5c' },
+  },
+  {
+    id: 'cavalier-king-charles-spaniel',
+    zh: '骑士查理王小猎犬',
+    en: 'Cavalier King Charles Spaniel',
+    group: '伴侣犬',
+    blurb: '眼睛像融化的巧克力，安静地陪你一整个下午。',
+    shape: { body: 0.78, snout: 0.9, ear: 'drop-long', earSize: 1.3, tail: 'plume', leg: 0.78 },
+    palette: { coat: '#f7efe3', shade: '#e2d3bf', ear: '#9a4b2c', nose: '#241c18', accent: '#6a7bb4' },
+  },
+  {
+    id: 'french-bulldog',
+    zh: '法国斗牛犬',
+    en: 'French Bulldog',
+    group: '伴侣犬',
+    blurb: '蝙蝠耳 + 扁平脸，城市公寓里的头号明星。',
+    shape: { body: 0.9, snout: 0.55, ear: 'bat', earSize: 1.15, tail: 'stub', leg: 0.62 },
+    palette: { coat: '#c9b9a6', shade: '#a8977f', ear: '#b2a08a', nose: '#241f1c', accent: '#ff71ce' },
+  },
+  {
+    id: 'border-collie',
+    zh: '边境牧羊犬',
+    en: 'Border Collie',
+    group: '牧羊犬',
+    blurb: '犬界学霸，能用眼神让一群羊排队。',
+    shape: { body: 0.96, snout: 1.12, ear: 'semi-prick', earSize: 0.82, tail: 'plume', leg: 1.02 },
+    palette: { coat: '#1f1f22', shade: '#0f0f11', ear: '#1f1f22', nose: '#111111', accent: '#86ccca' },
+    patches: '#fff9ee',
+  },
+  {
+    id: 'shiba-inu',
+    zh: '柴犬',
+    en: 'Shiba Inu',
+    group: '狐狸犬',
+    blurb: '表情管理大师，「柴式笑容」风靡全网。',
+    shape: { body: 0.8, snout: 0.86, ear: 'prick', earSize: 0.9, tail: 'curl', leg: 0.78 },
+    palette: { coat: '#d98b45', shade: '#b96f30', ear: '#cf8039', nose: '#221b17', accent: '#ffce5c' },
+  },
+  {
+    id: 'samoyed',
+    zh: '萨摩耶',
+    en: 'Samoyed',
+    group: '狐狸犬',
+    blurb: '一团会走路的云，永远在笑的「微笑天使」。',
+    shape: { body: 0.98, snout: 0.98, ear: 'prick', earSize: 0.86, tail: 'plume-up', leg: 0.98 },
+    palette: { coat: '#fbf7f0', shade: '#e8e0d4', ear: '#f3ece1', nose: '#221f1d', accent: '#86ccca' },
+  },
+  {
+    id: 'dachshund',
+    zh: '腊肠犬',
+    en: 'Dachshund',
+    group: '嗅觉猎犬',
+    blurb: '一根带腿的热狗，专为钻洞而生。',
+    shape: { body: 0.72, snout: 1.28, ear: 'drop-long', earSize: 1.05, tail: 'straight', leg: 0.42 },
+    palette: { coat: '#8d4a2b', shade: '#6f3820', ear: '#7c3f24', nose: '#1d1714', accent: '#ffce5c' },
+  },
+  {
+    id: 'corgi',
+    zh: '威尔士柯基犬',
+    en: 'Pembroke Welsh Corgi',
+    group: '牧羊犬',
+    blurb: '短腿 + 大屁股，跑起来像一台电动土豆。',
+    shape: { body: 0.96, snout: 0.94, ear: 'prick', earSize: 1.1, tail: 'stub', leg: 0.45 },
+    palette: { coat: '#e2a161', shade: '#c07f3f', ear: '#d9975a', nose: '#221b16', accent: '#ff71ce' },
+  },
+  {
+    id: 'husky',
+    zh: '西伯利亚哈士奇',
+    en: 'Siberian Husky',
+    group: '狐狸犬',
+    blurb: '据说会跟月亮聊天，拆家能力也是顶流。',
+    shape: { body: 0.94, snout: 1.02, ear: 'prick', earSize: 0.95, tail: 'plume-up', leg: 0.96 },
+    palette: { coat: '#9fa9b5', shade: '#7a8694', ear: '#8a95a2', nose: '#1c1c1f', accent: '#6a7bb4' },
+    mask: '#fff9ee',
+  },
+  {
+    id: 'german-shepherd',
+    zh: '德国牧羊犬',
+    en: 'German Shepherd',
+    group: '牧羊犬',
+    blurb: '警犬界的中坚力量，忠诚得让人心疼。',
+    shape: { body: 1.04, snout: 1.1, ear: 'prick', earSize: 1.05, tail: 'plume', leg: 1.05 },
+    palette: { coat: '#a8703c', shade: '#7f5228', ear: '#3a2a1d', nose: '#1b1613', accent: '#ffce5c' },
+  },
+  {
+    id: 'boston-terrier',
+    zh: '波士顿梗',
+    en: 'Boston Terrier',
+    group: '伴侣犬',
+    blurb: '穿着黑白燕尾服的小绅士，走哪都像要去开会。',
+    shape: { body: 0.78, snout: 0.62, ear: 'prick', earSize: 0.7, tail: 'stub', leg: 0.68 },
+    palette: { coat: '#26262b', shade: '#141418', ear: '#1d1d21', nose: '#0f0f11', accent: '#86ccca' },
+    patches: '#fbf7f0',
+  },
+  {
+    id: 'bichon-frise',
+    zh: '比熊犬',
+    en: 'Bichon Frise',
+    group: '伴侣犬',
+    blurb: '一团蓬松的白棉花糖，眼珠子像两颗黑葡萄。',
+    shape: { body: 0.8, snout: 0.86, ear: 'drop', earSize: 0.9, tail: 'curl', leg: 0.76 },
+    palette: { coat: '#fdfaf4', shade: '#e9e1d4', ear: '#f6f0e6', nose: '#221f1d', accent: '#ff71ce' },
+  },
+  {
+    id: 'doberman',
+    zh: '杜宾犬',
+    en: 'Dobermann',
+    group: '工作犬',
+    blurb: '一身黑西装配红领巾，站姿永远像在拍杂志封面。',
+    shape: { body: 1.02, snout: 1.18, ear: 'prick-v', earSize: 1.1, tail: 'stub', leg: 1.12 },
+    palette: { coat: '#2b2422', shade: '#191413', ear: '#221c1a', nose: '#0f0d0c', accent: '#ffce5c' },
+  },
+  {
+    id: 'alaskan-malamute',
+    zh: '阿拉斯加雪橇犬',
+    en: 'Alaskan Malamute',
+    group: '工作犬',
+    blurb: '哈士奇的「加大号亲戚」，拉雪橇的力气担当。',
+    shape: { body: 1.16, snout: 1, ear: 'prick', earSize: 0.82, tail: 'plume-up', leg: 1.04 },
+    palette: { coat: '#8f8b86', shade: '#6d6965', ear: '#7b7773', nose: '#1a1a1c', accent: '#6a7bb4' },
+    mask: '#f6f1e9',
+  },
+  {
+    id: 'west-highland-white-terrier',
+    zh: '西高地白梗',
+    en: 'West Highland White Terrier',
+    group: '梗犬',
+    blurb: '一颗洁白的小炮弹，见到洞里的一切都想挖出来。',
+    shape: { body: 0.68, snout: 0.92, ear: 'prick', earSize: 0.66, tail: 'up', leg: 0.6 },
+    palette: { coat: '#fbf8f1', shade: '#e6e0d4', ear: '#f4efe5', nose: '#1f1c1a', accent: '#86ccca' },
+  },
+  {
+    id: 'papillon',
+    zh: '蝴蝶犬',
+    en: 'Papillon',
+    group: '伴侣犬',
+    blurb: '两只耳朵像展开的蝴蝶翅膀，气质优雅的迷你贵族。',
+    shape: { body: 0.64, snout: 1, ear: 'bat', earSize: 1.45, tail: 'plume-up', leg: 0.62 },
+    palette: { coat: '#fdf8ef', shade: '#e8dfd0', ear: '#2a2422', nose: '#1f1c1a', accent: '#ffce5c' },
+  },
+  {
+    id: 'great-dane',
+    zh: '大丹犬',
+    en: 'Great Dane',
+    group: '工作犬',
+    blurb: '「犬中阿波罗」，站起来比人还高，却温柔得像巨型抱枕。',
+    shape: { body: 1.2, snout: 1.26, ear: 'drop', earSize: 1.05, tail: 'straight', leg: 1.3 },
+    palette: { coat: '#c9a273', shade: '#a87f51', ear: '#b8925f', nose: '#1e1a17', accent: '#6a7bb4' },
+  },
+  {
+    id: 'maltese',
+    zh: '马尔济斯犬',
+    en: 'Maltese',
+    group: '伴侣犬',
+    blurb: '一身雪白丝毛的小贵族，脾气好到像块融化的棉花糖。',
+    shape: { body: 0.66, snout: 0.88, ear: 'drop-long', earSize: 0.85, tail: 'plume-up', leg: 0.64 },
+    palette: { coat: '#fdfaf3', shade: '#ebe3d5', ear: '#f6f0e4', nose: '#221f1d', accent: '#ff71ce' },
+  },
+  {
+    id: 'bernese-mountain-dog',
+    zh: '伯恩山犬',
+    en: 'Bernese Mountain Dog',
+    group: '工作犬',
+    blurb: '三色大毛毯，来自阿尔卑斯山的温柔巨人，走路都带着优雅。',
+    shape: { body: 1.1, snout: 1.04, ear: 'drop', earSize: 1.1, tail: 'plume', leg: 1 },
+    palette: { coat: '#3d3129', shade: '#241c17', ear: '#1f1916', nose: '#16110f', accent: '#ffce5c' },
+    mask: '#fbf6ec',
+  },
+  {
+    id: 'old-english-sheepdog',
+    zh: '古代英国牧羊犬',
+    en: 'Old English Sheepdog',
+    group: '牧羊犬',
+    blurb: '一团会走路的灰色拖把，眼睛藏在毛里，尾巴天生几乎是断的。',
+    shape: { body: 1.06, snout: 0.96, ear: 'drop', earSize: 1.2, tail: 'stub', leg: 0.92 },
+    palette: { coat: '#b9b8b4', shade: '#9a9994', ear: '#a9a8a3', nose: '#1f1f1f', accent: '#86ccca' },
+    patches: '#fbf9f3',
+  },
+  {
+    id: 'australian-shepherd',
+    zh: '澳洲牧羊犬',
+    en: 'Australian Shepherd',
+    group: '牧羊犬',
+    blurb: '陨石花纹加剪刀尾，牧羊场上停不下来的工作狂。',
+    shape: { body: 0.98, snout: 1.04, ear: 'semi-prick', earSize: 0.88, tail: 'stub', leg: 1 },
+    palette: { coat: '#8d97a8', shade: '#6e7889', ear: '#7d8798', nose: '#1b1b1d', accent: '#ffce5c' },
+    patches: '#fbf7ef',
+  },
+  {
+    id: 'pekingese',
+    zh: '北京犬',
+    en: 'Pekingese',
+    group: '伴侣犬',
+    blurb: '宫廷里走出来的小狮子，扁脸、短腿，自带一身贵气。',
+    shape: { body: 0.7, snout: 0.5, ear: 'drop', earSize: 1.1, tail: 'plume', leg: 0.5 },
+    palette: { coat: '#d8a96a', shade: '#b8894a', ear: '#3a2d25', nose: '#1e1815', accent: '#ffce5c' },
+    mask: '#2f2620',
+  },
+  {
+    id: 'saint-bernard',
+    zh: '圣伯纳犬',
+    en: 'Saint Bernard',
+    group: '工作犬',
+    blurb: '雪山上的救援队长，巨大的身板里装着一颗最软的心。',
+    shape: { body: 1.24, snout: 0.9, ear: 'drop', earSize: 1.25, tail: 'plume', leg: 1.08 },
+    palette: { coat: '#e8d3b2', shade: '#c8ad8a', ear: '#a8703c', nose: '#1e1a17', accent: '#ff71ce' },
+    mask: '#fbf6ec',
+  },
+  {
+    id: 'havanese',
+    zh: '哈瓦那犬',
+    en: 'Havanese',
+    group: '伴侣犬',
+    blurb: '古巴来的长毛小阳台犬，走起路来屁股一扭一扭像在跳舞。',
+    shape: { body: 0.68, snout: 0.94, ear: 'drop-long', earSize: 0.95, tail: 'plume-up', leg: 0.66 },
+    palette: { coat: '#efe2cd', shade: '#d4c2a6', ear: '#b89b74', nose: '#221f1d', accent: '#86ccca' },
+  },
+  {
+    id: 'boxer',
+    zh: '拳师犬',
+    en: 'Boxer',
+    group: '工作犬',
+    blurb: '一身肌肉却爱跟人击掌，兴奋起来原地转圈像装了弹簧。',
+    shape: { body: 1.02, snout: 0.86, ear: 'fold', earSize: 0.95, tail: 'stub', leg: 0.98 },
+    palette: { coat: '#d1a05d', shade: '#b08040', ear: '#a9673a', nose: '#1c1815', accent: '#ffce5c' },
+    mask: '#2b2320',
+  },
+  {
+    id: 'jack-russell-terrier',
+    zh: '杰克罗素梗',
+    en: 'Jack Russell Terrier',
+    group: '梗犬',
+    blurb: '巴掌大的永动机，白底花脸，见谁都想去追两圈。',
+    shape: { body: 0.76, snout: 1, ear: 'fold', earSize: 0.72, tail: 'up', leg: 0.72 },
+    palette: { coat: '#fbf8f1', shade: '#e6e0d4', ear: '#b07a45', nose: '#1f1c1a', accent: '#ffce5c' },
+    patches: '#f7f2e8',
+  },
+  {
+    id: 'shih-tzu',
+    zh: '西施犬',
+    en: 'Shih Tzu',
+    group: '伴侣犬',
+    blurb: '宫廷出身的小狮子，长毛配一张扁扁的娃娃脸，最爱被人抱。',
+    shape: { body: 0.72, snout: 0.52, ear: 'drop-long', earSize: 0.9, tail: 'plume', leg: 0.58 },
+    palette: { coat: '#efe0c9', shade: '#d4c2a5', ear: '#a97b57', nose: '#221c18', accent: '#ff71ce' },
+    mask: '#fbf6ec',
+  },
+];
+
+/**
+ * 混血犬种表：由父母杂交产生、且有公认名称的品种。
+ */
+export const MIXES = [
+  {
+    id: 'labradoodle',
+    zh: '拉布拉多贵宾犬',
+    en: 'Labradoodle',
+    group: '设计师犬',
+    parents: ['labrador-retriever', 'poodle'],
+    blurb: '1989 年澳洲培育，把拉布拉多的温柔和贵宾的卷毛合二为一。',
+    shape: { body: 1, snout: 1.12, ear: 'drop-long', earSize: 1.1, tail: 'curl', leg: 1.04 },
+    palette: { coat: '#e8c48a', shade: '#cfa768', ear: '#d9b274', nose: '#2b2b2b', accent: '#86ccca' },
+  },
+  {
+    id: 'cockapoo',
+    zh: '可卡颇犬',
+    en: 'Cockapoo',
+    group: '设计师犬',
+    parents: ['cocker-spaniel', 'poodle'],
+    blurb: '美国最早的设计师犬之一，自 1960 年代起就存在。',
+    shape: { body: 0.84, snout: 1.06, ear: 'drop-long', earSize: 1.25, tail: 'curl', leg: 0.9 },
+    palette: { coat: '#c07a45', shade: '#9c5c2e', ear: '#a96733', nose: '#241f1c', accent: '#ffce5c' },
+  },
+  {
+    id: 'goldendoodle',
+    zh: '金毛贵宾犬',
+    en: 'Goldendoodle',
+    group: '设计师犬',
+    parents: ['golden-retriever', 'poodle'],
+    blurb: '金毛的脾气 + 贵宾的卷毛，家里最像毛绒玩具的那只。',
+    shape: { body: 1.02, snout: 1.08, ear: 'drop-long', earSize: 1.18, tail: 'curl', leg: 1.02 },
+    palette: { coat: '#ecb86a', shade: '#cf9a45', ear: '#dfa957', nose: '#2b2b2b', accent: '#ff71ce' },
+  },
+  {
+    id: 'schnoodle',
+    zh: '雪纳瑞贵宾犬',
+    en: 'Schnoodle',
+    group: '设计师犬',
+    parents: ['poodle', 'schnauzer'],
+    blurb: '1980 年代出现在美国，一头小卷毛配一撮小胡子。',
+    shape: { body: 0.86, snout: 1.14, ear: 'fold', earSize: 0.86, tail: 'curl', leg: 0.92 },
+    palette: { coat: '#b3b8be', shade: '#939aa1', ear: '#a3a9b0', nose: '#1f1f1f', accent: '#6a7bb4' },
+  },
+  {
+    id: 'yorkipoo',
+    zh: '约克夏贵宾犬',
+    en: 'Yorkipoo',
+    group: '设计师犬',
+    parents: ['poodle', 'yorkshire-terrier'],
+    blurb: '约克夏的机灵 + 贵宾的卷毛，小户型的好室友。',
+    shape: { body: 0.7, snout: 1, ear: 'drop-long', earSize: 0.92, tail: 'curl', leg: 0.74 },
+    palette: { coat: '#a495ab', shade: '#857691', ear: '#74657f', nose: '#221c24', accent: '#ff71ce' },
+  },
+  {
+    id: 'puggle',
+    zh: '巴哥比格犬',
+    en: 'Puggle',
+    group: '设计师犬',
+    parents: ['beagle', 'pug'],
+    blurb: '1980 年代起源于美国的混血，鼻子灵、饭量也大。',
+    shape: { body: 0.82, snout: 0.72, ear: 'drop', earSize: 1.1, tail: 'up', leg: 0.74 },
+    palette: { coat: '#e6caa2', shade: '#c9ab80', ear: '#a8825a', nose: '#221c18', accent: '#86ccca' },
+  },
+  {
+    id: 'pomchi',
+    zh: '博美吉娃娃',
+    en: 'Pomchi',
+    group: '设计师犬',
+    parents: ['chihuahua', 'pomeranian'],
+    blurb: '两颗小型犬界的小炸弹合体，嗓门不减反增。',
+    shape: { body: 0.64, snout: 0.76, ear: 'prick', earSize: 1.15, tail: 'plume-up', leg: 0.6 },
+    palette: { coat: '#eeab6d', shade: '#d18d4f', ear: '#e29e60', nose: '#221c1a', accent: '#ffce5c' },
+  },
+  {
+    id: 'cavapoo',
+    zh: '骑士贵宾犬',
+    en: 'Cavapoo',
+    group: '设计师犬',
+    parents: ['cavalier-king-charles-spaniel', 'poodle'],
+    blurb: '骑士查理王的温柔 + 贵宾的掉毛少，家庭人气王。',
+    shape: { body: 0.78, snout: 1, ear: 'drop-long', earSize: 1.2, tail: 'curl', leg: 0.8 },
+    palette: { coat: '#efe0c8', shade: '#d6c3a5', ear: '#a95a33', nose: '#241c18', accent: '#6a7bb4' },
+  },
+
+  /* ---------- 贵宾系 ---------- */
+  {
+    id: 'maltipoo',
+    zh: '马尔泰犬',
+    en: 'Maltipoo',
+    group: '设计师犬',
+    parents: ['maltese', 'poodle'],
+    blurb: '马尔济斯的丝毛 + 贵宾的卷毛，抱起来像一块暖和的小蛋糕。',
+    shape: { body: 0.66, snout: 1.04, ear: 'drop-long', earSize: 0.96, tail: 'curl', leg: 0.68 },
+    palette: { coat: '#f7ecda', shade: '#e2d3b9', ear: '#ecdcc4', nose: '#241f1c', accent: '#ff71ce' },
+  },
+  {
+    id: 'poochon',
+    zh: '比熊贵宾犬',
+    en: 'Poochon',
+    group: '设计师犬',
+    parents: ['bichon-frise', 'poodle'],
+    blurb: '两团棉花糖叠在一起，圆头圆脑，几乎不掉毛。',
+    shape: { body: 0.74, snout: 1.02, ear: 'drop-long', earSize: 0.94, tail: 'curl', leg: 0.76 },
+    palette: { coat: '#fbf6ec', shade: '#e8dfd0', ear: '#f2ebdf', nose: '#221f1d', accent: '#86ccca' },
+  },
+  {
+    id: 'bernedoodle',
+    zh: '伯恩贵宾犬',
+    en: 'Bernedoodle',
+    group: '设计师犬',
+    parents: ['bernese-mountain-dog', 'poodle'],
+    blurb: '伯恩山的三色配色 + 贵宾的卷毛，一只拖着大块头撒娇的毛绒熊。',
+    shape: { body: 1.1, snout: 1.04, ear: 'drop-long', earSize: 1.18, tail: 'curl', leg: 1 },
+    palette: { coat: '#8a7b6c', shade: '#6a5c4f', ear: '#3d3129', nose: '#16110f', accent: '#ffce5c' },
+    mask: '#fbf6ec',
+  },
+  {
+    id: 'sheepadoodle',
+    zh: '古代英国牧羊贵宾犬',
+    en: 'Sheepadoodle',
+    group: '设计师犬',
+    parents: ['old-english-sheepdog', 'poodle'],
+    blurb: '古英牧羊犬的灰白大毛 + 贵宾的卷度，活像一台会走路的毛边拖把。',
+    shape: { body: 1.04, snout: 1.02, ear: 'drop-long', earSize: 1.2, tail: 'curl', leg: 0.96 },
+    palette: { coat: '#c3c2be', shade: '#a2a19c', ear: '#a9a8a3', nose: '#1f1f1f', accent: '#86ccca' },
+    patches: '#fbf9f3',
+  },
+  {
+    id: 'aussiedoodle',
+    zh: '澳牧贵宾犬',
+    en: 'Aussiedoodle',
+    group: '设计师犬',
+    parents: ['australian-shepherd', 'poodle'],
+    blurb: '澳牧的花纹搬到了贵宾的卷毛上，聪明、好学、闲不下来。',
+    shape: { body: 0.92, snout: 1.06, ear: 'drop-long', earSize: 1.02, tail: 'curl', leg: 0.98 },
+    palette: { coat: '#9aa3b0', shade: '#7b8492', ear: '#95a0b7', nose: '#1b1b1d', accent: '#ffce5c' },
+    patches: '#fbf7ef',
+  },
+  {
+    id: 'bordoodle',
+    zh: '边牧贵宾犬',
+    en: 'Bordoodle',
+    group: '设计师犬',
+    parents: ['border-collie', 'poodle'],
+    blurb: '边牧的学霸脑 + 贵宾的卷毛，学动作快得像开了倍速。',
+    shape: { body: 0.94, snout: 1.1, ear: 'drop-long', earSize: 1.06, tail: 'curl', leg: 1 },
+    palette: { coat: '#3d3f47', shade: '#25272d', ear: '#2f3138', nose: '#111111', accent: '#86ccca' },
+    patches: '#fff9ee',
+  },
+  {
+    id: 'westiepoo',
+    zh: '西高地贵宾犬',
+    en: 'Westiepoo',
+    group: '设计师犬',
+    parents: ['poodle', 'west-highland-white-terrier'],
+    blurb: '西高地的白色小炮弹 + 贵宾卷毛，小身材里装着一颗不认输的心。',
+    shape: { body: 0.7, snout: 1.02, ear: 'drop-long', earSize: 0.9, tail: 'curl', leg: 0.66 },
+    palette: { coat: '#fbf8f1', shade: '#e6e0d4', ear: '#f4efe5', nose: '#1f1c1a', accent: '#ff71ce' },
+  },
+  {
+    id: 'chipoo',
+    zh: '吉娃娃贵宾犬',
+    en: 'Chipoo',
+    group: '设计师犬',
+    parents: ['chihuahua', 'poodle'],
+    blurb: '吉娃娃的气场配贵宾的卷毛，小小一只却觉得自己有两米八。',
+    shape: { body: 0.62, snout: 0.96, ear: 'drop-long', earSize: 0.9, tail: 'curl', leg: 0.62 },
+    palette: { coat: '#e5cfb8', shade: '#cbae92', ear: '#dcc0a0', nose: '#241f1e', accent: '#ff71ce' },
+  },
+  {
+    id: 'pekepoo',
+    zh: '北京贵宾犬',
+    en: 'Pekepoo',
+    group: '设计师犬',
+    parents: ['pekingese', 'poodle'],
+    blurb: '北京犬的扁脸和贵宾的卷毛拼在一起，一副慢条斯理的宫廷口吻。',
+    shape: { body: 0.72, snout: 0.72, ear: 'drop-long', earSize: 1, tail: 'curl', leg: 0.58 },
+    palette: { coat: '#dcb178', shade: '#bf9157', ear: '#a9805a', nose: '#1e1815', accent: '#ffce5c' },
+    mask: '#4a3b2e',
+  },
+  {
+    id: 'saint-berdoodle',
+    zh: '圣伯纳贵宾犬',
+    en: 'Saint Berdoodle',
+    group: '设计师犬',
+    parents: ['poodle', 'saint-bernard'],
+    blurb: '圣伯纳的巨大身躯穿上贵宾卷毛，一只超大型的慈悲抱枕。',
+    shape: { body: 1.22, snout: 1, ear: 'drop-long', earSize: 1.24, tail: 'curl', leg: 1.06 },
+    palette: { coat: '#e6d2b4', shade: '#c8ad8a', ear: '#c09a70', nose: '#1e1a17', accent: '#ff71ce' },
+    mask: '#fbf6ec',
+  },
+  {
+    id: 'havapoo',
+    zh: '哈瓦那贵宾犬',
+    en: 'Havapoo',
+    group: '设计师犬',
+    parents: ['havanese', 'poodle'],
+    blurb: '哈瓦那的扭摆步伐 + 贵宾的卷毛，走起路来像在跳小步舞。',
+    shape: { body: 0.68, snout: 1.02, ear: 'drop-long', earSize: 1, tail: 'curl', leg: 0.68 },
+    palette: { coat: '#f2e4cd', shade: '#d9c6a7', ear: '#d3b994', nose: '#221f1d', accent: '#86ccca' },
+  },
+  {
+    id: 'danoodle',
+    zh: '大丹贵宾犬',
+    en: 'Danoodle',
+    group: '设计师犬',
+    parents: ['great-dane', 'poodle'],
+    blurb: '大丹的身高 + 贵宾的卷毛，一头「站起来比沙发还高」的巨型卷毛犬。',
+    shape: { body: 1.18, snout: 1.14, ear: 'drop-long', earSize: 1.1, tail: 'curl', leg: 1.24 },
+    palette: { coat: '#c9a97d', shade: '#a8875b', ear: '#b69163', nose: '#1e1a17', accent: '#6a7bb4' },
+  },
+
+  /* ---------- 非贵宾系 ---------- */
+  {
+    id: 'chiweenie',
+    zh: '吉娃娃腊肠犬',
+    en: 'Chiweenie',
+    group: '设计师犬',
+    parents: ['chihuahua', 'dachshund'],
+    blurb: '吉娃娃的头接在腊肠的长身上，一个爱叫的「小热狗」。',
+    shape: { body: 0.66, snout: 1.12, ear: 'drop-long', earSize: 0.94, tail: 'up', leg: 0.48 },
+    palette: { coat: '#d9b184', shade: '#bd915f', ear: '#a87645', nose: '#221b17', accent: '#ffce5c' },
+  },
+  {
+    id: 'dorgi',
+    zh: '柯基腊肠犬',
+    en: 'Dorgi',
+    group: '设计师犬',
+    parents: ['corgi', 'dachshund'],
+    blurb: '短腿 + 长身再加一条短腿，走路像一根会摇尾巴的长面包。',
+    shape: { body: 0.86, snout: 1.08, ear: 'drop', earSize: 1.06, tail: 'stub', leg: 0.42 },
+    palette: { coat: '#dda677', shade: '#bf8550', ear: '#c98f5c', nose: '#221b16', accent: '#ff71ce' },
+  },
+  {
+    id: 'chorkie',
+    zh: '约克夏吉娃娃',
+    en: 'Chorkie',
+    group: '设计师犬',
+    parents: ['chihuahua', 'yorkshire-terrier'],
+    blurb: '约克夏的丝毛缠上吉娃娃的大耳朵，一只嗓门很大的小倔驴。',
+    shape: { body: 0.64, snout: 0.86, ear: 'prick', earSize: 1.1, tail: 'up', leg: 0.62 },
+    palette: { coat: '#b7a1ae', shade: '#96808f', ear: '#7a6573', nose: '#221c24', accent: '#ff71ce' },
+  },
+  {
+    id: 'morkie',
+    zh: '马尔济斯约克夏',
+    en: 'Morkie',
+    group: '设计师犬',
+    parents: ['maltese', 'yorkshire-terrier'],
+    blurb: '马尔济斯的白发 + 约克夏的立耳，小小一团却很会发表意见。',
+    shape: { body: 0.66, snout: 0.92, ear: 'prick', earSize: 0.84, tail: 'plume-up', leg: 0.64 },
+    palette: { coat: '#e8dfd7', shade: '#cdc2b8', ear: '#9b8b82', nose: '#221f1d', accent: '#86ccca' },
+  },
+  {
+    id: 'shorkie',
+    zh: '西施约克夏',
+    en: 'Shorkie',
+    group: '设计师犬',
+    parents: ['shih-tzu', 'yorkshire-terrier'],
+    blurb: '西施的圆脸 + 约克夏的丝毛，安静时像玩偶，兴奋时像小马达。',
+    shape: { body: 0.68, snout: 0.82, ear: 'drop-long', earSize: 0.88, tail: 'plume', leg: 0.64 },
+    palette: { coat: '#cbb395', shade: '#ae9476', ear: '#8f7765', nose: '#221c18', accent: '#ffce5c' },
+  },
+  {
+    id: 'malshi',
+    zh: '西施马尔济斯',
+    en: 'Malshi',
+    group: '设计师犬',
+    parents: ['maltese', 'shih-tzu'],
+    blurb: '两身长毛合并成一张移动的云，性格软到没有脾气。',
+    shape: { body: 0.7, snout: 0.8, ear: 'drop-long', earSize: 0.9, tail: 'plume', leg: 0.62 },
+    palette: { coat: '#f5ecdd', shade: '#ddd0bc', ear: '#e7d8c0', nose: '#221c18', accent: '#6a7bb4' },
+  },
+  {
+    id: 'cavachon',
+    zh: '骑士比熊犬',
+    en: 'Cavachon',
+    group: '设计师犬',
+    parents: ['bichon-frise', 'cavalier-king-charles-spaniel'],
+    blurb: '骑士查理王的柔眼 + 比熊的白毛，温柔得连门铃都懒得叫。',
+    shape: { body: 0.76, snout: 0.94, ear: 'drop-long', earSize: 1.08, tail: 'plume', leg: 0.76 },
+    palette: { coat: '#f7f0e4', shade: '#e0d5c3', ear: '#c79b74', nose: '#241c18', accent: '#ff71ce' },
+  },
+  {
+    id: 'beaglier',
+    zh: '比格骑士犬',
+    en: 'Beaglier',
+    group: '设计师犬',
+    parents: ['beagle', 'cavalier-king-charles-spaniel'],
+    blurb: '比格的鼻子 + 骑士查理的柔眼，一只爱闻路又爱黏人的小家伙。',
+    shape: { body: 0.8, snout: 0.96, ear: 'drop-long', earSize: 1.2, tail: 'up', leg: 0.76 },
+    palette: { coat: '#e6c79d', shade: '#c8a678', ear: '#8a5a33', nose: '#221c18', accent: '#86ccca' },
+  },
+  {
+    id: 'pugalier',
+    zh: '巴哥骑士犬',
+    en: 'Pugalier',
+    group: '设计师犬',
+    parents: ['cavalier-king-charles-spaniel', 'pug'],
+    blurb: '巴哥的扁脸配骑士查理的长垂耳，一副永远在思考晚饭的表情。',
+    shape: { body: 0.78, snout: 0.62, ear: 'drop-long', earSize: 1.06, tail: 'curl', leg: 0.72 },
+    palette: { coat: '#e4caa6', shade: '#c6a87e', ear: '#8f5a35', nose: '#2a211d', accent: '#ffce5c' },
+  },
+  {
+    id: 'jug',
+    zh: '杰克巴哥犬',
+    en: 'Jug',
+    group: '设计师犬',
+    parents: ['jack-russell-terrier', 'pug'],
+    blurb: '杰克罗素的精力塞进巴哥的身子，一只停不下来的小混混。',
+    shape: { body: 0.78, snout: 0.7, ear: 'fold', earSize: 0.9, tail: 'curl', leg: 0.7 },
+    palette: { coat: '#e6d1b2', shade: '#c7ad8a', ear: '#6a5240', nose: '#221c18', accent: '#ff71ce' },
+    patches: '#fbf8f1',
+  },
+  {
+    id: 'frenchton',
+    zh: '法斗波士顿梗',
+    en: 'Frenchton',
+    group: '设计师犬',
+    parents: ['boston-terrier', 'french-bulldog'],
+    blurb: '波士顿梗的燕尾服 + 法斗的蝙蝠耳，一只穿正装的小喜剧演员。',
+    shape: { body: 0.84, snout: 0.58, ear: 'bat', earSize: 1, tail: 'stub', leg: 0.64 },
+    palette: { coat: '#4a4a52', shade: '#32323a', ear: '#2e2e35', nose: '#141417', accent: '#86ccca' },
+    patches: '#fbf7f0',
+  },
+  {
+    id: 'frug',
+    zh: '法斗巴哥犬',
+    en: 'Frug',
+    group: '设计师犬',
+    parents: ['french-bulldog', 'pug'],
+    blurb: '法斗的肌肉 + 巴哥的圆脸，呼吸声和呼噜声都是立体声。',
+    shape: { body: 0.84, snout: 0.48, ear: 'bat', earSize: 0.95, tail: 'curl', leg: 0.64 },
+    palette: { coat: '#dcc4a4', shade: '#bda484', ear: '#7d6653', nose: '#241f1c', accent: '#ffce5c' },
+  },
+  {
+    id: 'chug',
+    zh: '巴哥吉娃娃',
+    en: 'Chug',
+    group: '设计师犬',
+    parents: ['chihuahua', 'pug'],
+    blurb: '吉娃娃的爆脾气装进巴哥的圆身子，一只特别爱叫的茶杯。',
+    shape: { body: 0.66, snout: 0.54, ear: 'prick', earSize: 1.05, tail: 'curl', leg: 0.62 },
+    palette: { coat: '#e3cba8', shade: '#c6ab85', ear: '#d3b992', nose: '#241f1e', accent: '#ff71ce' },
+    mask: '#3a2f28',
+  },
+  {
+    id: 'gerberian-shepsky',
+    zh: '德牧哈士奇',
+    en: 'Gerberian Shepsky',
+    group: '设计师犬',
+    parents: ['german-shepherd', 'husky'],
+    blurb: '德牧的严谨 + 哈士奇的鬼点子，一只又聪明又爱拆家的大个子。',
+    shape: { body: 1.02, snout: 1.06, ear: 'prick', earSize: 1, tail: 'plume', leg: 1.02 },
+    palette: { coat: '#8d9299', shade: '#6b7077', ear: '#4a4238', nose: '#1b1613', accent: '#6a7bb4' },
+    mask: '#fbf6ec',
+  },
+  {
+    id: 'alusky',
+    zh: '阿拉斯加哈士奇',
+    en: 'Alusky',
+    group: '设计师犬',
+    parents: ['alaskan-malamute', 'husky'],
+    blurb: '比哈士奇再大一圈，比阿拉斯加再疯一点，拉雪橇的永久续命款。',
+    shape: { body: 1.08, snout: 1.02, ear: 'prick', earSize: 0.9, tail: 'plume-up', leg: 1.02 },
+    palette: { coat: '#9d9a95', shade: '#7b7873', ear: '#8a8782', nose: '#1a1a1c', accent: '#86ccca' },
+    mask: '#f9f5ee',
+  },
+  {
+    id: 'goldador',
+    zh: '金毛拉布拉多',
+    en: 'Goldador',
+    group: '设计师犬',
+    parents: ['golden-retriever', 'labrador-retriever'],
+    blurb: '金毛和拉布拉多的双倍暖男，导盲犬界最稳的一对基因。',
+    shape: { body: 1.06, snout: 0.98, ear: 'drop', earSize: 1.08, tail: 'plume', leg: 1.02 },
+    palette: { coat: '#efc07a', shade: '#d19e56', ear: '#dcaa63', nose: '#2b2b2b', accent: '#ff71ce' },
+    tongue: true,
+  },
+  {
+    id: 'boxador',
+    zh: '拳师拉布拉多',
+    en: 'Boxador',
+    group: '设计师犬',
+    parents: ['boxer', 'labrador-retriever'],
+    blurb: '拳师的弹簧劲儿 + 拉布拉多的好脾气，玩起来能把你遛到怀疑人生。',
+    shape: { body: 1.04, snout: 0.9, ear: 'drop', earSize: 1, tail: 'straight', leg: 1 },
+    palette: { coat: '#d8a96a', shade: '#b8884a', ear: '#b0804e', nose: '#1c1815', accent: '#ffce5c' },
+    mask: '#3a2f28',
+  },
+];
+
+/**
+ * 配饰：约 1/3 的小狗佩戴一件简单配饰（项圈 / 领结 / 围巾 / 小帽子），
+ * 颜色统一取低饱和马卡龙色，与整体柔和画风协调。
+ * 取值用 ASSIGNABLE，避免在数据里写死随机结果。
+ */
+const ACCESSORIES = ['collar', 'bow', 'scarf', 'hat'];
+
+/** 全部可展示犬种（基础犬种 + 混血犬种） */
+export const ALL_BREEDS = [...BREEDS, ...MIXES].map((breed, index) => {
+  // 每 3 只里挑 1 只佩戴配饰，保证「约 1/3」的节奏
+  if (index % 3 !== 1) return breed;
+  return { ...breed, accessory: ACCESSORIES[Math.floor(index / 3) % ACCESSORIES.length] };
+});
+
+/** 通过 id 快速索引 */
+export const BREED_INDEX = new Map(ALL_BREEDS.map((b) => [b.id, b]));
